@@ -19,12 +19,8 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'dev-secret-key-change-in-production
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "0.0.0.0",
-    "192.168.100.45",  # <-- tu IP LAN
-]
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0']
+
 # Application definition
 DJANGO_APPS = [
     'django.contrib.admin',
@@ -120,7 +116,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 LANGUAGE_CODE = 'es-es'
-TIME_ZONE = "America/La_Paz"
+TIME_ZONE = 'America/Santiago'
 USE_I18N = True
 USE_TZ = True
 
@@ -170,12 +166,11 @@ SPECTACULAR_SETTINGS = {
 
 # CORS settings (for development)
 CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
     "http://localhost:5174",
+    "http://127.0.0.1:5173",
     "http://127.0.0.1:5174",
-    "http://192.168.100.45:5174",
 ]
-
-
 CORS_ALLOW_CREDENTIALS = True
 
 # Logging configuration
