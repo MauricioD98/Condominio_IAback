@@ -193,5 +193,10 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'security.views': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
 }

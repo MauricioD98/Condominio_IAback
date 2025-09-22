@@ -67,7 +67,7 @@ class WorkOrderSerializer(serializers.ModelSerializer):
             'location', 'scheduled_date', 'started_at', 'completed_at',
             'estimated_hours', 'actual_hours', 'notes', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['created_at', 'updated_at']
+        read_only_fields = ['created_at', 'updated_at', 'requested_by']
 
 
 class WorkOrderTaskSerializer(serializers.ModelSerializer):
@@ -91,7 +91,8 @@ class SupplierSerializer(serializers.ModelSerializer):
         model = Supplier
         fields = [
             'id', 'name', 'contact_person', 'phone', 'email', 'address',
-            'specialties', 'is_active', 'rating', 'created_at', 'updated_at'
+            'category', 'specialties', 'services', 'notes', 'is_active', 'rating', 
+            'created_at', 'updated_at'
         ]
         read_only_fields = ['created_at', 'updated_at']
 

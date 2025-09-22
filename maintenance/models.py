@@ -184,12 +184,26 @@ class Supplier(models.Model):
     """
     Proveedores de servicios
     """
+    CATEGORIES = [
+        ('electrical', 'Eléctrico'),
+        ('plumbing', 'Plomería'),
+        ('cleaning', 'Limpieza'),
+        ('security', 'Seguridad'),
+        ('maintenance', 'Mantenimiento'),
+        ('construction', 'Construcción'),
+        ('landscaping', 'Jardinería'),
+        ('other', 'Otro'),
+    ]
+    
     name = models.CharField(max_length=200)
     contact_person = models.CharField(max_length=100, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     address = models.TextField(blank=True)
+    category = models.CharField(max_length=20, choices=CATEGORIES, default='other')
     specialties = models.TextField(blank=True)
+    services = models.TextField(blank=True)
+    notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
     rating = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(5)])
     created_at = models.DateTimeField(auto_now_add=True)

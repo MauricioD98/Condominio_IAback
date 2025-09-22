@@ -72,6 +72,10 @@ class WorkOrderViewSet(viewsets.ModelViewSet):
     search_fields = ['title', 'description', 'asset__name', 'unit__code']
     ordering_fields = ['created_at', 'scheduled_date', 'priority']
     ordering = ['-created_at']
+    
+    def perform_create(self, serializer):
+        """Set the requested_by field to the current user."""
+        serializer.save(requested_by=self.request.user)
 
 
 class WorkOrderTaskViewSet(viewsets.ModelViewSet):
