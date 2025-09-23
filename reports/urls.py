@@ -13,7 +13,7 @@ router.register(r'templates', ReportTemplateViewSet)
 router.register(r'executions', ReportExecutionViewSet)
 router.register(r'kpis', KPIViewSet)
 router.register(r'filters', ReportFilterViewSet)
-router.register(r'reports', ReportsViewSet, basename='reports')
+router.register(r'', ReportsViewSet, basename='reports')
 
 urlpatterns = [
     path('', include(router.urls)),
