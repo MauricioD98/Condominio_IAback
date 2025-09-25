@@ -17,7 +17,7 @@ from .serializers import (
     SecurityGuardSerializer, SecurityIncidentSerializer, VisitorFaceEncodingSerializer,
     VisitorAttendanceSerializer
 )
-from .face_recognition_service import FaceRecognitionService
+from .simple_face_recognition_service import SimpleFaceRecognitionService as FaceRecognitionService
 from accounts.permissions import IsAdminUser
 
 
@@ -45,6 +45,22 @@ class VisitorViewSet(viewsets.ModelViewSet):
             return super().create(request, *args, **kwargs)
         except Exception as e:
             logger.error(f'Error in VisitorViewSet.create: {e}')
+            logger.error(f'Request data: {request.data}')
+            raise
+    
+    def update(self, request, *args, **kwargs):
+        import logging
+        logger = logging.getLogger(__name__)
+        
+        logger.info(f'VisitorViewSet.update called with data: {request.data}')
+        logger.info(f'User: {request.user}')
+        logger.info(f'Content-Type: {request.content_type}')
+        logger.info(f'Partial: {kwargs.get("partial", False)}')
+        
+        try:
+            return super().update(request, *args, **kwargs)
+        except Exception as e:
+            logger.error(f'Error in VisitorViewSet.update: {e}')
             logger.error(f'Request data: {request.data}')
             raise
 
@@ -308,6 +324,7 @@ class VisitorAttendanceViewSet(viewsets.ModelViewSet):
             attendance, confidence = face_service.record_attendance(
                 visitor, attendance_type, image_data, camera_location, notes
             )
+            print(attendance, confidence)
             
             if attendance:
                 return Response({

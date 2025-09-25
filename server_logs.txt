@@ -7052,3 +7052,103 @@ Starting development server at http://0.0.0.0:8000/
 Quit the server with CTRL-BREAK.
 
 Watching for file changes with StatReloader
+Not Found: /api/security/attendance/record_attendance/
+[25/Sep/2025 00:00:33] "POST /api/security/attendance/record_attendance/ HTTP/1.1" 404 64865
+Not Found: /api/security/attendance/record_attendance/
+[25/Sep/2025 00:01:55] "POST /api/security/attendance/record_attendance/ HTTP/1.1" 404 64865
+Not Found: /api/security/attendance/record_attendance/
+[25/Sep/2025 00:02:32] "POST /api/security/attendance/record_attendance/ HTTP/1.1" 404 64865
+Unauthorized: /api/reports/export_report/
+[25/Sep/2025 00:07:06] "GET /api/reports/export_report/ HTTP/1.1" 401 10169
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/css/bootstrap.min.css HTTP/1.1" 200 121457
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/csrf.js HTTP/1.1" 200 1793
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/css/default.css HTTP/1.1" 200 1152
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/prettify-min.js HTTP/1.1" 200 13632
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/css/prettify.css HTTP/1.1" 200 817
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/bootstrap.min.js HTTP/1.1" 200 39680
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/jquery-3.7.1.min.js HTTP/1.1" 200 87533
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/css/bootstrap-tweaks.css HTTP/1.1" 200 3426
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/load-ajax-form.js HTTP/1.1" 200 59
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/ajax-form.js HTTP/1.1" 200 3796
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/img/grid.png HTTP/1.1" 200 1458
+[25/Sep/2025 00:07:07] "GET /static/rest_framework/js/default.js HTTP/1.1" 200 1268
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 24, 2025 - 23:49:59
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 00:29:53
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 00:36:20
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 00:45:49
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 00:54:47
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 00:56:23
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\models.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 01:13:19
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\models.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 01:20:29
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader
