@@ -4,7 +4,7 @@ Serializers for security app.
 from rest_framework import serializers
 from .models import (
     Visitor, AccessAuthorization, AccessEvent, 
-    SecurityGuard, SecurityIncident
+    SecurityGuard, SecurityIncident, VisitorFaceEncoding, VisitorAttendance
 )
 
 
@@ -147,3 +147,33 @@ class SecurityIncidentSerializer(serializers.ModelSerializer):
             'assigned_to_name', 'status', 'resolution_notes', 'created_at', 'updated_at'
         ]
         read_only_fields = ['created_at', 'updated_at', 'reported_by']
+
+
+class VisitorFaceEncodingSerializer(serializers.ModelSerializer):
+    """Serializer for VisitorFaceEncoding model."""
+    
+    visitor_name = serializers.CharField(source='visitor.get_full_name', read_only=True)
+    
+    class Meta:
+        model = VisitorFaceEncoding
+        fields = [
+            'id', 'visitor', 'visitor_name', 'face_encoding', 'confidence_threshold',
+            'created_at', 'updated_at'
+        ]
+        read_only_fields = ['created_at', 'updated_at']
+
+
+class VisitorAttendanceSerializer(serializers.ModelSerializer):
+    """Serializer for VisitorAttendance model."""
+    
+    visitor_name = serializers.CharField(source='visitor.get_full_name', read_only=True)
+    processed_by_name = serializers.CharField(source='processed_by.get_full_name', read_only=True)
+    
+    class Meta:
+        model = VisitorAttendance
+        fields = [
+            'id', 'visitor', 'visitor_name', 'attendance_type', 'timestamp',
+            'confidence_score', 'camera_location', 'notes', 'processed_by',
+            'processed_by_name'
+        ]
+        read_only_fields = ['timestamp', 'processed_by']

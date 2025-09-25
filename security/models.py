@@ -166,3 +166,45 @@ class SecurityIncident(models.Model):
     
     def __str__(self):
         return f"{self.get_incident_type_display()} - {self.incident_date.date()}"
+
+
+class VisitorFaceEncoding(models.Model):
+    """
+    Codificaciones faciales de visitantes para reconocimiento
+    """
+    visitor = models.OneToOneField(Visitor, on_delete=models.CASCADE, related_name='face_encoding')
+    face_encoding = models.TextField(help_text="Codificación facial en formato JSON")
+    confidence_threshold = models.FloatField(default=0.6, help_text="Umbral de confianza para reconocimiento")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        db_table = 'security_visitor_face_encoding'
+    
+    def __str__(self):
+        return f"Face encoding for {self.visitor}"
+
+
+class VisitorAttendance(models.Model):
+    """
+    Registro de asistencia de visitantes con reconocimiento facial
+    """
+    ATTENDANCE_TYPES = [
+        ('entry', 'Entrada'),
+        ('exit', 'Salida'),
+    ]
+    
+    visitor = models.ForeignKey(Visitor, on_delete=models.CASCADE, related_name='attendances')
+    attendance_type = models.CharField(max_length=10, choices=ATTENDANCE_TYPES)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    confidence_score = models.FloatField(help_text="Puntuación de confianza del reconocimiento")
+    camera_location = models.CharField(max_length=100, blank=True)
+    notes = models.TextField(blank=True)
+    processed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='processed_attendances')
+    
+    class Meta:
+        db_table = 'security_visitor_attendance'
+        ordering = ['-timestamp']
+    
+    def __str__(self):
+        return f"{self.visitor} - {self.get_attendance_type_display()} at {self.timestamp}"

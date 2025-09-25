@@ -10,12 +10,14 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 
 from .models import (
     Visitor, AccessAuthorization, AccessEvent, 
-    SecurityGuard, SecurityIncident
+    SecurityGuard, SecurityIncident, VisitorFaceEncoding, VisitorAttendance
 )
 from .serializers import (
     VisitorSerializer, AccessAuthorizationSerializer, AccessEventSerializer,
-    SecurityGuardSerializer, SecurityIncidentSerializer
+    SecurityGuardSerializer, SecurityIncidentSerializer, VisitorFaceEncodingSerializer,
+    VisitorAttendanceSerializer
 )
+from .face_recognition_service import FaceRecognitionService
 from accounts.permissions import IsAdminUser
 
 
@@ -175,3 +177,176 @@ class SecurityIncidentViewSet(viewsets.ModelViewSet):
         
         # Establecer el reported_by automáticamente
         serializer.save(reported_by=self.request.user)
+
+
+class VisitorFaceEncodingViewSet(viewsets.ModelViewSet):
+    """ViewSet for managing visitor face encodings."""
+    
+    queryset = VisitorFaceEncoding.objects.all()
+    serializer_class = VisitorFaceEncodingSerializer
+    permission_classes = [IsAdminUser]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ['visitor']
+    search_fields = ['visitor__first_name', 'visitor__last_name']
+    ordering_fields = ['created_at', 'updated_at']
+    ordering = ['-created_at']
+    
+    @action(detail=False, methods=['post'])
+    def register_face(self, request):
+        """Registra la codificación facial de un visitante."""
+        try:
+            visitor_id = request.data.get('visitor_id')
+            image_data = request.data.get('image_data')
+            
+            if not visitor_id or not image_data:
+                return Response({
+                    'error': 'visitor_id e image_data son requeridos'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            visitor = Visitor.objects.get(id=visitor_id)
+            face_service = FaceRecognitionService()
+            
+            success = face_service.register_visitor_face(visitor, image_data)
+            
+            if success:
+                return Response({
+                    'message': 'Codificación facial registrada exitosamente',
+                    'visitor': visitor.get_full_name()
+                })
+            else:
+                return Response({
+                    'error': 'No se pudo registrar la codificación facial'
+                }, status=status.HTTP_400_BAD_REQUEST)
+                
+        except Visitor.DoesNotExist:
+            return Response({
+                'error': 'Visitante no encontrado'
+            }, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({
+                'error': f'Error registrando codificación facial: {str(e)}'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    @action(detail=False, methods=['post'])
+    def recognize_visitor(self, request):
+        """Reconoce un visitante a partir de una imagen."""
+        try:
+            image_data = request.data.get('image_data')
+            threshold = float(request.data.get('threshold', 0.6))
+            
+            if not image_data:
+                return Response({
+                    'error': 'image_data es requerido'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            face_service = FaceRecognitionService()
+            visitor, confidence = face_service.recognize_visitor(image_data, threshold)
+            
+            if visitor:
+                return Response({
+                    'visitor': {
+                        'id': visitor.id,
+                        'name': visitor.get_full_name(),
+                        'document_number': visitor.document_number
+                    },
+                    'confidence': confidence,
+                    'recognized': True
+                })
+            else:
+                return Response({
+                    'visitor': None,
+                    'confidence': 0.0,
+                    'recognized': False,
+                    'message': 'No se pudo reconocer al visitante'
+                })
+                
+        except Exception as e:
+            return Response({
+                'error': f'Error reconociendo visitante: {str(e)}'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class VisitorAttendanceViewSet(viewsets.ModelViewSet):
+    """ViewSet for managing visitor attendance."""
+    
+    queryset = VisitorAttendance.objects.all()
+    serializer_class = VisitorAttendanceSerializer
+    permission_classes = [IsAdminUser]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ['visitor', 'attendance_type', 'processed_by']
+    search_fields = ['visitor__first_name', 'visitor__last_name', 'notes']
+    ordering_fields = ['timestamp', 'confidence_score']
+    ordering = ['-timestamp']
+    
+    def perform_create(self, serializer):
+        """Establece el processed_by automáticamente."""
+        serializer.save(processed_by=self.request.user)
+    
+    @action(detail=False, methods=['post'])
+    def record_attendance(self, request):
+        """Registra la asistencia de un visitante usando reconocimiento facial."""
+        try:
+            visitor_id = request.data.get('visitor_id')
+            attendance_type = request.data.get('attendance_type', 'entry')
+            image_data = request.data.get('image_data')
+            camera_location = request.data.get('camera_location', '')
+            notes = request.data.get('notes', '')
+            
+            if not visitor_id or not image_data:
+                return Response({
+                    'error': 'visitor_id e image_data son requeridos'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            if attendance_type not in ['entry', 'exit']:
+                return Response({
+                    'error': 'attendance_type debe ser "entry" o "exit"'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            visitor = Visitor.objects.get(id=visitor_id)
+            face_service = FaceRecognitionService()
+            
+            attendance, confidence = face_service.record_attendance(
+                visitor, attendance_type, image_data, camera_location, notes
+            )
+            
+            if attendance:
+                return Response({
+                    'message': f'Asistencia registrada exitosamente',
+                    'attendance': {
+                        'id': attendance.id,
+                        'visitor': visitor.get_full_name(),
+                        'type': attendance.get_attendance_type_display(),
+                        'timestamp': attendance.timestamp,
+                        'confidence': confidence
+                    }
+                })
+            else:
+                return Response({
+                    'error': 'No se pudo registrar la asistencia. Verifique que el visitante esté registrado con codificación facial.'
+                }, status=status.HTTP_400_BAD_REQUEST)
+                
+        except Visitor.DoesNotExist:
+            return Response({
+                'error': 'Visitante no encontrado'
+            }, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({
+                'error': f'Error registrando asistencia: {str(e)}'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    @action(detail=False, methods=['get'])
+    def today_attendance(self, request):
+        """Obtiene la asistencia de hoy."""
+        from django.utils import timezone
+        from datetime import date
+        
+        today = timezone.now().date()
+        attendance = VisitorAttendance.objects.filter(timestamp__date=today)
+        
+        serializer = self.get_serializer(attendance, many=True)
+        return Response({
+            'date': today,
+            'attendance': serializer.data,
+            'total_entries': attendance.filter(attendance_type='entry').count(),
+            'total_exits': attendance.filter(attendance_type='exit').count()
+        })
