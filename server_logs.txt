@@ -7152,3 +7152,13 @@ Starting development server at http://0.0.0.0:8000/
 Quit the server with CTRL-BREAK.
 
 Watching for file changes with StatReloader
+C:\Users\Yasir Arce\Documents\s2-condominio\smart-condominium\backend\security\models.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+September 25, 2025 - 01:22:29
+Django version 5.0.6, using settings 'core.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+
+Watching for file changes with StatReloader

@@ -206,7 +206,7 @@ class FaceRecognitionService:
             height = np.max(y_coords) - np.min(y_coords)
             return width * height
     
-    def compare_faces(self, encoding1, encoding2, threshold=0.4):
+    def compare_faces(self, encoding1, encoding2, threshold=0.7):
         """
         Compara dos codificaciones faciales.
         
@@ -223,11 +223,12 @@ class FaceRecognitionService:
                 logger.warning("Una o ambas codificaciones faciales están vacías")
                 return False, 0.0
             
-            # Comparar características principales
+            # Verificaciones de seguridad más estrictas
             similarity_score = 0.0
             total_features = 0
+            critical_failures = 0
             
-            # Comparar distancia entre ojos (peso: 0.25)
+            # 1. VERIFICACIÓN CRÍTICA: Distancia entre ojos (peso alto)
             if 'eye_distance' in encoding1 and 'eye_distance' in encoding2:
                 eye_dist_diff = abs(encoding1['eye_distance'] - encoding2['eye_distance'])
                 max_eye_dist = max(encoding1['eye_distance'], encoding2['eye_distance'])
@@ -235,18 +236,27 @@ class FaceRecognitionService:
                     eye_similarity = max(0, 1 - (eye_dist_diff / max_eye_dist))
                     similarity_score += eye_similarity * 0.25
                     total_features += 0.25
-                    logger.info(f"Similitud ojos: {eye_similarity:.3f}")
+                    
+                    if eye_similarity < 0.4:
+                        critical_failures += 1
+                        logger.warning(f"FALLA CRÍTICA: Distancia entre ojos muy diferente - {eye_similarity:.3f}")
+                    else:
+                        logger.info(f"Similitud ojos: {eye_similarity:.3f}")
             
-            # Comparar ángulo de rotación (peso: 0.15)
+            # 2. VERIFICACIÓN CRÍTICA: Ángulo de rotación (peso medio)
             if 'rotation_angle' in encoding1 and 'rotation_angle' in encoding2:
                 angle_diff = abs(encoding1['rotation_angle'] - encoding2['rotation_angle'])
-                # Normalizar ángulo (0 a π)
                 angle_similarity = max(0, 1 - (angle_diff / np.pi))
                 similarity_score += angle_similarity * 0.15
                 total_features += 0.15
-                logger.info(f"Similitud ángulo: {angle_similarity:.3f}")
+                
+                if angle_similarity < 0.3:
+                    critical_failures += 1
+                    logger.warning(f"FALLA CRÍTICA: Ángulo muy diferente - {angle_similarity:.3f}")
+                else:
+                    logger.info(f"Similitud ángulo: {angle_similarity:.3f}")
             
-            # Comparar área facial (peso: 0.15)
+            # 3. VERIFICACIÓN CRÍTICA: Área facial (peso medio)
             if 'face_area' in encoding1 and 'face_area' in encoding2:
                 area_diff = abs(encoding1['face_area'] - encoding2['face_area'])
                 max_area = max(encoding1['face_area'], encoding2['face_area'])
@@ -254,9 +264,14 @@ class FaceRecognitionService:
                     area_similarity = max(0, 1 - (area_diff / max_area))
                     similarity_score += area_similarity * 0.15
                     total_features += 0.15
-                    logger.info(f"Similitud área: {area_similarity:.3f}")
+                    
+                    if area_similarity < 0.3:
+                        critical_failures += 1
+                        logger.warning(f"FALLA CRÍTICA: Área facial muy diferente - {area_similarity:.3f}")
+                    else:
+                        logger.info(f"Similitud área: {area_similarity:.3f}")
             
-            # Comparar landmarks (peso: 0.45) - Más peso para landmarks
+            # 4. VERIFICACIÓN CRÍTICA: Landmarks (peso muy alto)
             if 'landmarks' in encoding1 and 'landmarks' in encoding2:
                 landmarks_similarity = self._compare_landmarks(
                     encoding1['landmarks'], 
@@ -264,19 +279,15 @@ class FaceRecognitionService:
                 )
                 similarity_score += landmarks_similarity * 0.45
                 total_features += 0.45
-                logger.info(f"Similitud landmarks: {landmarks_similarity:.3f}")
+                
+                if landmarks_similarity < 0.5:
+                    critical_failures += 1
+                    logger.warning(f"FALLA CRÍTICA: Landmarks muy diferentes - {landmarks_similarity:.3f}")
+                else:
+                    logger.info(f"Similitud landmarks: {landmarks_similarity:.3f}")
             
-            # Bonus para codificaciones básicas (más tolerante)
-            if encoding1.get('is_basic', False) or encoding2.get('is_basic', False):
-                similarity_score += 0.4  # Bonus mayor para codificaciones básicas
-                total_features += 0.4
-                logger.info("Bonus aplicado para codificación básica")
-            
-            # Bonus adicional si ambas son básicas
-            if encoding1.get('is_basic', False) and encoding2.get('is_basic', False):
-                similarity_score += 0.3  # Bonus extra si ambas son básicas
-                total_features += 0.3
-                logger.info("Bonus extra aplicado para ambas codificaciones básicas")
+            # NO aplicar bonus para codificaciones básicas - ser más estricto
+            # Eliminar los bonus que hacían el sistema más permisivo
             
             # Normalizar puntuación
             if total_features > 0:
@@ -284,8 +295,19 @@ class FaceRecognitionService:
             else:
                 final_score = 0.0
             
-            # Aplicar umbral más flexible
+            # REGLAS DE RECHAZO ESTRICTAS
+            # 1. Si hay más de 1 falla crítica, rechazar automáticamente
+            if critical_failures >= 1:
+                logger.error(f"RECHAZADO: {critical_failures} fallas críticas detectadas")
+                return False, final_score
+            
+            # 2. Si la puntuación final es menor al umbral, rechazar
             is_match = final_score >= threshold
+            
+            # 3. Si la puntuación es muy baja (menos de 0.6), rechazar independientemente del umbral
+            if final_score < 0.6:
+                is_match = False
+                logger.warning(f"RECHAZADO: Puntuación muy baja - {final_score:.3f}")
             
             logger.info(f"Comparación facial final: {final_score:.3f} (threshold: {threshold}) - Match: {is_match}")
             return is_match, final_score
@@ -313,10 +335,10 @@ class FaceRecognitionService:
                 distance = np.linalg.norm(p1 - p2)
                 distances.append(distance)
             
-            # Convertir distancias a similitud con umbral más flexible
+            # Convertir distancias a similitud con umbral más estricto
             avg_distance = np.mean(distances)
-            # Usar umbral más alto para landmarks (0.1 en lugar de 1.0)
-            similarity = max(0, 1 - (avg_distance / 0.1))
+            # Usar umbral más estricto para landmarks (0.05 en lugar de 0.1)
+            similarity = max(0, 1 - (avg_distance / 0.05))
             
             logger.info(f"Landmarks - Distancia promedio: {avg_distance:.4f}, Similitud: {similarity:.3f}")
             return similarity
@@ -325,7 +347,7 @@ class FaceRecognitionService:
             logger.error(f"Error comparando landmarks: {str(e)}")
             return 0.0
     
-    def recognize_visitor(self, image_data, threshold=0.4):
+    def recognize_visitor(self, image_data, threshold=0.7):
         """
         Reconoce un visitante a partir de una imagen.
         
@@ -403,7 +425,7 @@ class FaceRecognitionService:
                 visitor=visitor,
                 defaults={
                     'face_encoding': json.dumps(face_encoding),
-                    'confidence_threshold': 0.2  # Umbral muy sensible
+                    'confidence_threshold': 0.7  # Umbral estricto para seguridad
                 }
             )
             
@@ -420,7 +442,7 @@ class FaceRecognitionService:
     
     def record_attendance(self, visitor, attendance_type, image_data, camera_location="", notes=""):
         """
-        Registra la asistencia de un visitante.
+        Registra la asistencia de un visitante con verificación de identidad.
         
         Args:
             visitor: Instancia del visitante
@@ -442,25 +464,39 @@ class FaceRecognitionService:
                 logger.error(f"No se encontró codificación facial para {visitor}")
                 return None, 0.0
             
-            # Extraer codificación facial de la imagen actual
+            # PASO 1: Reconocer quién está en la imagen actual
+            logger.info("PASO 1: Reconociendo visitante en la imagen...")
+            recognized_visitor, recognition_confidence = self.recognize_visitor(image_data, threshold)
+            
+            if not recognized_visitor:
+                logger.warning("No se pudo reconocer a ningún visitante en la imagen")
+                return None, 0.0
+            
+            # PASO 2: Verificar que el visitante reconocido coincida con el seleccionado
+            logger.info(f"PASO 2: Verificando identidad - Reconocido: {recognized_visitor.id}, Seleccionado: {visitor.id}")
+            
+            if recognized_visitor.id != visitor.id:
+                logger.error(f"ERROR DE IDENTIDAD: La persona en la imagen es {recognized_visitor.get_full_name()} (ID: {recognized_visitor.id}), pero se seleccionó {visitor.get_full_name()} (ID: {visitor.id})")
+                return None, 0.0
+            
+            # PASO 3: Verificación adicional - comparar directamente con la codificación del visitante seleccionado
+            logger.info("PASO 3: Verificación adicional con codificación del visitante seleccionado...")
             current_encoding = self.extract_face_encoding(image_data)
             if not current_encoding:
                 logger.error("No se pudo extraer codificación facial de la imagen actual")
                 return None, 0.0
             
-            # Obtener codificación almacenada del visitante
             stored_encoding = json.loads(face_encoding_obj.face_encoding)
-            
-            # Comparar directamente
             is_match, confidence = self.compare_faces(current_encoding, stored_encoding, threshold)
             
-            logger.info(f"Comparación directa: match={is_match}, confidence={confidence:.3f}, threshold={threshold}")
+            logger.info(f"Verificación adicional: match={is_match}, confidence={confidence:.3f}, threshold={threshold}")
             
             if not is_match:
-                logger.warning(f"No se pudo reconocer al visitante (confianza: {confidence:.3f}, umbral: {threshold})")
+                logger.warning(f"Verificación adicional falló: confianza {confidence:.3f} < umbral {threshold}")
                 return None, 0.0
             
-            # Crear registro de asistencia
+            # PASO 4: Si todo está correcto, crear el registro de asistencia
+            logger.info("PASO 4: Todas las verificaciones pasaron, registrando asistencia...")
             attendance = VisitorAttendance.objects.create(
                 visitor=visitor,
                 attendance_type=attendance_type,
@@ -469,7 +505,7 @@ class FaceRecognitionService:
                 notes=notes
             )
             
-            logger.info(f"Asistencia registrada: {visitor} - {attendance_type} (confianza: {confidence:.3f})")
+            logger.info(f"✅ Asistencia registrada exitosamente: {visitor} - {attendance_type} (confianza: {confidence:.3f})")
             return attendance, confidence
             
         except Exception as e:
